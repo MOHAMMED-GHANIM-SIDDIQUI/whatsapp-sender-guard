@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-repo="whatsapp-sender-guard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp sender guard</title>
+<meta name="description" content="Two senders, one bad network. Watch one of them message people twice, and see how to stop it.">
+<meta property="og:title" content="WhatsApp sender guard">
+<meta property="og:description" content="Two senders, one bad network. Watch one of them message people twice.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/">
+<meta property="og:image" content="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/base.css">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><b>WhatsApp sender guard</b><a href="https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard">Code on GitHub</a></header>
+<main>
+<section class="intro">
+  <h1>Never message anyone twice</h1>
+  <p class="lead">When a send times out, nobody knows if it arrived. Most senders just try again. Run both on the same bad network and count who gets it twice.</p>
+
+  <div class="race" id="race">
+    <div class="bar">
+      <button type="button" id="send" class="go">Send to 120 people</button>
+      <button type="button" id="again" disabled>Run the same campaign again</button>
+      <label>Sends that time out, <span id="tv">25</span>%<input type="range" id="timeouts" min="0" max="50" step="5" value="25"></label>
+    </div>
+    <div class="lanes">
+      <article class="pane usual"><h2>Try again on error</h2><p class="score" id="s-usual" aria-live="polite"></p><div class="crowd" id="usual" role="img" aria-label="120 people and how many times each received the message"></div></article>
+      <article class="pane guarded"><h2>Reserve first</h2><p class="score" id="s-guard" aria-live="polite"></p><div class="crowd" id="guarded" role="img" aria-label="120 people and how many times each received the message"></div></article>
+    </div>
+    <ul class="key"><li class="once">Got it once</li><li class="twice">Got it more than once</li><li class="ask">No clear answer, a person checks</li><li class="none">Not sent</li></ul>
+  </div>
+</section>
+
+<section class="chat">
+  <div>
+    <h2>"Stop" means stop</h2>
+    <p class="lead">Reply as a customer would. A stop is final and blocks every later campaign. "Not now" is only a pause. Anything else goes to the top of the call list.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="phone">
+    <div class="thread" id="thread" aria-live="polite"></div>
+    <form id="reply"><input id="text" placeholder="Type a reply" aria-label="Your reply" maxlength="90" autocomplete="off"><button class="go">Send</button></form>
+  </div>
+</section>
+
+<section class="dry">
+  <div>
+    <h2>Every run starts as a dry run</h2>
+    <p class="lead">Nothing leaves until you have seen who gets it, and why the others do not. A live run also needs a name and a healthy number.</p>
+    <fieldset><legend>Quality rating of the sending number</legend>
+      <label><input type="radio" name="q" value="GREEN" checked> Green</label>
+      <label><input type="radio" name="q" value="YELLOW"> Yellow</label>
+      <label><input type="radio" name="q" value="RED"> Red</label>
+    </fieldset>
+    <label class="who">Approved by<input id="who" placeholder="Your name" autocomplete="name"></label>
+    <button type="button" id="live" class="go">Go live</button>
+    <p id="livemsg" class="livemsg" aria-live="polite"></p>
+  </div>
+  <div class="pane scroll"><table><thead><tr><th>Person</th><th>Number</th><th>What happens</th></tr></thead><tbody id="list"></tbody></table></div>
+</section>
+
+<section>
+  <h2>How it holds</h2>
+  <div class="how">
+    <div><h3>Write it down first</h3><p>"Reserved" goes into the ledger before the API is called. A crash at the worst moment cannot cause a second send.</p></div>
+    <div><h3>Unclear goes to a human</h3><p>A refusal is a clear no. Silence is not. The code never decides to try again.</p></div>
+    <div><h3>Status only moves forward</h3><p>Receipts arrive late, twice and out of order. "Read" never turns back into "delivered".</p></div>
+    <div><h3>Everyone skipped has a reason</h3><p>Opted out, no consent, listed twice, messaged this week. You can always answer "why not them?"</p></div>
+  </div>
+</section>
+</main>
+</div>
+<script type="module" src="site/app.js"></script>
+<script type="module" src="site/series.js"></script>
+</body>
+</html>
