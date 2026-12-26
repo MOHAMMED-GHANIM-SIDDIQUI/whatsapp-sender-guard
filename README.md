@@ -65,7 +65,7 @@ One test runs the same campaign four times with 40% of requests timing out and c
 
 ## Related work
 
-The WhatsApp system I run for Birkan uses n8n and the WhatsApp Cloud API with two business numbers. It has sent 4,200+ messages, with 2,200+ delivered. This repository is a smaller, separate version that uses a mock API.
+The WhatsApp system I run for Birkan uses n8n and the WhatsApp Cloud API with two business numbers. It has sent 4,400+ messages, with 2,300+ delivered. This repository is a smaller, separate version that uses a mock API.
 
 ## Limitations
 
