@@ -35,9 +35,9 @@ function score() {
   const doubles = (lane) => [...race.apis[lane].timesReceived().values()].filter((n) => n > 1).length;
   const extra = [...race.apis.usual.timesReceived().values()].reduce((n, t) => n + Math.max(0, t - 1), 0);
   const started = race.runs > 0;
-  $("s-usual").innerHTML = started ? `<span class="big">${plural(doubles("usual"), "person", "people")} got it twice</span>${plural(extra, "extra message", "extra messages")} sent. Its own log says all is well.` : `<span class="big">Ready</span>If a send fails, it tries up to three times.`;
+  $("s-usual").innerHTML = started ? `<span class="big">${plural(doubles("usual"), "person", "people")} received it twice</span>${plural(extra, "extra message", "extra messages")} sent. The sender’s own log shows no errors.` : `<span class="big">Ready</span>Failed sends are retried up to three times.`;
   const unclear = race.guard.review().length;
-  $("s-guard").innerHTML = started ? `<span class="big">${plural(doubles("guarded"), "person", "people")} got it twice</span>${plural(unclear, "send", "sends")} had no clear answer. ${unclear === 1 ? "It waits" : "They wait"} for a person to check.` : `<span class="big">Ready</span>If a send is unclear, it stops and asks a person.`;
+  $("s-guard").innerHTML = started ? `<span class="big">${plural(doubles("guarded"), "person", "people")} received it twice</span>${plural(unclear, "send", "sends")} had no clear answer. ${unclear === 1 ? "It is" : "They are"} held for review.` : `<span class="big">Ready</span>Unclear sends are held for a person to check.`;
 }
 async function run() {
   $("send").disabled = $("again").disabled = $("timeouts").disabled = true;
@@ -107,11 +107,11 @@ async function showList(live) {
   const job = { audience: LIST, campaign: "new range", template: "opener" };
   const plan = await listGuard.run(job);
   const text = (p) => plan.skipped.find((s) => s.name === p.name)?.why;
-  $("list").innerHTML = LIST.map((p) => { const why = text(p); return `<tr class="${why ? "skip" : ""}"><td>${p.name}</td><td>${p.phone}</td><td>${why ? `Left out: ${why}` : "Will get the message"}</td></tr>`; }).join("");
+  $("list").innerHTML = LIST.map((p) => { const why = text(p); return `<tr class="${why ? "skip" : ""}"><td>${p.name}</td><td>${p.phone}</td><td>${why ? `Excluded: ${why}` : "Will get the message"}</td></tr>`; }).join("");
   if (!live) return;
   try {
     const out = await listGuard.run({ ...job, live: true, approvedBy: $("who").value.trim() });
-    $("livemsg").textContent = out.results.length ? `Sent to ${plural(out.results.length, "person", "people")}, approved by ${out.results[0].approvedBy}. Try going live again.` : "Nobody is left. Everyone on the list is already handled.";
+    $("livemsg").textContent = out.results.length ? `Sent to ${plural(out.results.length, "person", "people")}, approved by ${out.results[0].approvedBy}. Try going live again.` : "Everyone on the list has already been processed.";
     if (out.results.length) for (const row of $("list").rows) if (!row.className) row.cells[2].textContent = "Sent";
   } catch (error) {
     $("livemsg").textContent = error.message;

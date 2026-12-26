@@ -1,46 +1,46 @@
-<a href="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/header-dark.svg"><img src="images/header-light.svg" width="100%" alt="WhatsApp sender guard: never message anyone twice"></picture></a>
+<a href="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/header-dark.svg"><img src="images/header-light.svg" width="100%" alt="WhatsApp Sender Guard. Prevents duplicate messages when a request times out."></picture></a>
 
-A guard that sits in front of the WhatsApp Cloud API. The live page runs two senders on the same bad network, so you can watch one of them message people twice.
+A small JavaScript module that sits in front of the WhatsApp Cloud API and prevents the same person from being messaged twice. The live page runs it next to a simple retry sender on the same unreliable network.
 
-**[Open the live page](https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/)** &nbsp; [![Tests](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard/actions/workflows/tests.yml/badge.svg)](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard/actions/workflows/tests.yml)
+**[Live demo](https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/)** &nbsp; [![Tests](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard/actions/workflows/tests.yml/badge.svg)](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard/actions/workflows/tests.yml)
 
-<a href="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/demo-dark.gif"><img src="images/demo.gif" width="100%" alt="Two senders on the same network: one messages 19 people twice, the guarded one messages nobody twice"></picture></a>
+<a href="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/demo-dark.gif"><img src="images/demo.gif" width="100%" alt="Two senders on the same network. With automatic retry several people receive the message twice, and with the guard no one does"></picture></a>
 
-## The mistake almost everyone makes
+## Background
 
 ```js
 try { await send(person); }
 catch { await send(person); }   // "it failed, so try again"
 ```
 
-A timeout is not a failure. It means you do not know. Often the message arrived and only the answer got lost, so this code sends it twice, and its own log looks perfect.
+This is a common pattern, but a timeout does not mean the message failed. In many cases it was delivered and only the response was lost, so the retry sends it a second time.
 
-## What the guard does instead
+## How it works
 
 ```mermaid
 flowchart LR
     A[Contact list] --> B{Allowed?}
-    B -- no --> C[Left out, with the reason]
-    B -- yes --> D[Write 'reserved']
+    B -- no --> C[Excluded with a reason]
+    B -- yes --> D[Mark as reserved]
     D --> E[Call the API]
     E -- accepted --> F[Sent]
     E -- refused --> G[Failed]
-    E -- silence --> H[A person checks]
+    E -- silence --> H[Manual review]
 ```
 
-"Reserved" is written **before** the API is called. Whatever goes wrong next, the following run skips that person.
+Each contact is marked as reserved **before** the API is called. If the process stops halfway, the next run skips that contact.
 
 ## Before a live run
 
-- A dry run is the default. It shows who gets the message and why the others do not.
-- A live run needs the name of the person who approved it.
-- It stops if the number's quality rating is not green.
-- People without consent, people who opted out and people messaged this week are left out.
+- Campaigns run in dry-run mode by default and list who will be messaged and who is excluded.
+- A live run requires the name of the person who approved it.
+- Sending stops if the number's quality rating is not green.
+- Contacts without consent, contacts who opted out and contacts messaged in the last week are excluded.
 
 ## After sending
 
-- Receipts can arrive late, twice or out of order. A status only moves forward.
-- "Stop" is final, in English, Hindi and Hinglish. "Not now" is a pause. "One stop shop?" is neither.
+- Delivery receipts can arrive late, twice or out of order, so a status is only allowed to move forward.
+- Opt-out messages are recognised in English, Hindi and Hinglish. "Not now" is treated as a pause.
 
 ```js
 const guard = createGuard({ api, settings: { dailyLimit: 100, quietDays: 7 } });
@@ -52,37 +52,37 @@ await guard.run({ audience, campaign: "spring", template: "opener", live: true, 
 guard.review();  // sends with no clear answer
 ```
 
-## Run it
+## Running it
 
-You need Node 20 or later. There is nothing to install.
+Requires Node 20 or later. There are no packages to install.
 
 ```bash
 npm test        # 12 tests
 npm run demo    # dry run, live run, and the same run again
 ```
 
-One test runs the same campaign four times with 40% timeouts. Nobody is ever messaged twice. Another proves that plain retrying does double up on the same network.
+One test runs the same campaign four times with 40% of requests timing out and confirms that nobody is messaged twice. Another shows that simple retrying does create duplicates on the same network.
 
-## Where it came from
+## Related work
 
-The system I run for a manufacturer uses n8n and the WhatsApp Cloud API across two business numbers. It has sent 4,200+ messages with 2,200+ delivered. This is a fresh, smaller version with a stand-in API.
+The WhatsApp system I run for Birkan uses n8n and the WhatsApp Cloud API with two business numbers. It has sent 4,200+ messages, with 2,200+ delivered. This repository is a smaller, separate version that uses a mock API.
 
-## Limits
+## Limitations
 
-`src/fake-api.js` plays the part of WhatsApp. The ledger lives in memory, so a real one needs a database. The opt-out words cover common phrases, not every way of saying no.
+`src/fake-api.js` stands in for the WhatsApp API. The ledger is kept in memory, so production use would need a database. The opt-out detection covers common phrases only.
 
-## More from this series
+## Other projects
 
-I am the only engineer on a glass and solar manufacturer's AI and automation work. Their code is private, so I rebuilt the ideas that mattered most as small public projects, with AI coding agents and made-up data.
+I am the only engineer on the Birkan Engineering project, for a glass and solar manufacturer. The company's code is private, so I have rebuilt some of the main ideas as small public projects with sample data. They were developed with AI coding agents.
 
-| Project | What it shows | Live |
+| Project | Description | Demo |
 | --- | --- | --- |
-| [Glass cut planner](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/glass-cut-planner) | Cut an order with less waste | [Open](https://mohammed-ghanim-siddiqui.github.io/glass-cut-planner/) |
-| [Gate ledger](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/gate-ledger) | Attendance on a broken network | [Open](https://mohammed-ghanim-siddiqui.github.io/gate-ledger/) |
-| [Order intake AI](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/order-intake-ai) | Every value traced to its source | [Open](https://mohammed-ghanim-siddiqui.github.io/order-intake-ai/) |
-| [Solar gap finder](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/solar-gap-finder) | A missing reading is not zero | [Open](https://mohammed-ghanim-siddiqui.github.io/solar-gap-finder/) |
-| [Resume evidence match](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/resume-evidence-match) | Every score shows its proof | [Open](https://mohammed-ghanim-siddiqui.github.io/resume-evidence-match/) |
-| [Lead audit desk](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk) | 60,000 leads, checked in seconds | [Open](https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/) |
-| [Safe publish](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/safe-publish) | No half-finished releases | [Open](https://mohammed-ghanim-siddiqui.github.io/safe-publish/) |
+| [Glass Cut Planner](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/glass-cut-planner) | Cutting plans for glass orders | [Open](https://mohammed-ghanim-siddiqui.github.io/glass-cut-planner/) |
+| [Gate Ledger](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/gate-ledger) | Offline attendance tracking | [Open](https://mohammed-ghanim-siddiqui.github.io/gate-ledger/) |
+| [Order Intake AI](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/order-intake-ai) | Order extraction with source checking | [Open](https://mohammed-ghanim-siddiqui.github.io/order-intake-ai/) |
+| [Solar Gap Finder](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/solar-gap-finder) | Separates plant faults from missing readings | [Open](https://mohammed-ghanim-siddiqui.github.io/solar-gap-finder/) |
+| [Resume Evidence Match](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/resume-evidence-match) | Resume matching with evidence | [Open](https://mohammed-ghanim-siddiqui.github.io/resume-evidence-match/) |
+| [Lead Audit Desk](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/lead-audit-desk) | Follow-up audit for sales leads | [Open](https://mohammed-ghanim-siddiqui.github.io/lead-audit-desk/) |
+| [Safe Publish](https://github.com/MOHAMMED-GHANIM-SIDDIQUI/safe-publish) | Website publishing with rollback | [Open](https://mohammed-ghanim-siddiqui.github.io/safe-publish/) |
 
-[Mohammed Ghanim Siddiqui](https://github.com/MOHAMMED-GHANIM-SIDDIQUI), forward deployed AI engineer. [MIT licence](LICENSE).
+[Mohammed Ghanim Siddiqui](https://github.com/MOHAMMED-GHANIM-SIDDIQUI) | [Portfolio](https://mohammed-ghanim-siddiqui.github.io/) | [MIT licence](LICENSE)

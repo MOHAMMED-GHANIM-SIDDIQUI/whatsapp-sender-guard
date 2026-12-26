@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WhatsApp sender guard</title>
-<meta name="description" content="Two senders, one bad network. Watch one of them message people twice, and see how to stop it.">
-<meta property="og:title" content="WhatsApp sender guard">
-<meta property="og:description" content="Two senders, one bad network. Watch one of them message people twice.">
+<title>WhatsApp Sender Guard</title>
+<meta name="description" content="Compares automatic retry with a guarded WhatsApp sender that prevents duplicate messages.">
+<meta property="og:title" content="WhatsApp Sender Guard">
+<meta property="og:description" content="Compares automatic retry with a guarded WhatsApp sender that prevents duplicate messages.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/">
 <meta property="og:image" content="https://mohammed-ghanim-siddiqui.github.io/whatsapp-sender-guard/images/share.png">
@@ -18,11 +18,11 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><b>WhatsApp sender guard</b><a href="https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard">Code on GitHub</a></header>
+<header class="top"><b>WhatsApp Sender Guard</b><a href="https://github.com/MOHAMMED-GHANIM-SIDDIQUI/whatsapp-sender-guard">Code on GitHub</a></header>
 <main>
 <section class="intro">
-  <h1>Never message anyone twice</h1>
-  <p class="lead">When a send times out, nobody knows if it arrived. Most senders just try again. Run both on the same bad network and count who gets it twice.</p>
+  <h1>WhatsApp sending without duplicates</h1>
+  <p class="lead">When a send request times out, the message may or may not have been delivered. Retrying automatically can send it twice. This page runs a simple retry sender and the guarded sender on the same unreliable network so the results can be compared.</p>
 
   <div class="race" id="race">
     <div class="bar">
@@ -31,17 +31,17 @@
       <label>Sends that time out, <span id="tv">25</span>%<input type="range" id="timeouts" min="0" max="50" step="5" value="25"></label>
     </div>
     <div class="lanes">
-      <article class="pane usual"><h2>Try again on error</h2><p class="score" id="s-usual" aria-live="polite"></p><div class="crowd" id="usual" role="img" aria-label="120 people and how many times each received the message"></div></article>
-      <article class="pane guarded"><h2>Reserve first</h2><p class="score" id="s-guard" aria-live="polite"></p><div class="crowd" id="guarded" role="img" aria-label="120 people and how many times each received the message"></div></article>
+      <article class="pane usual"><h2>Automatic retry</h2><p class="score" id="s-usual" aria-live="polite"></p><div class="crowd" id="usual" role="img" aria-label="120 people and how many times each received the message"></div></article>
+      <article class="pane guarded"><h2>Sender guard</h2><p class="score" id="s-guard" aria-live="polite"></p><div class="crowd" id="guarded" role="img" aria-label="120 people and how many times each received the message"></div></article>
     </div>
-    <ul class="key"><li class="once">Got it once</li><li class="twice">Got it more than once</li><li class="ask">No clear answer, a person checks</li><li class="none">Not sent</li></ul>
+    <ul class="key"><li class="once">Received once</li><li class="twice">Received more than once</li><li class="ask">No clear answer, held for review</li><li class="none">Not sent</li></ul>
   </div>
 </section>
 
 <section class="chat">
   <div>
-    <h2>"Stop" means stop</h2>
-    <p class="lead">Reply as a customer would. A stop is final and blocks every later campaign. "Not now" is only a pause. Anything else goes to the top of the call list.</p>
+    <h2>Opt-out handling</h2>
+    <p class="lead">Type a reply as a customer would. An opt-out blocks all later campaigns, "not now" pauses messages for a while, and any other reply is added to the call list.</p>
     <div class="chips" id="chips"></div>
   </div>
   <div class="phone">
@@ -52,8 +52,8 @@
 
 <section class="dry">
   <div>
-    <h2>Every run starts as a dry run</h2>
-    <p class="lead">Nothing leaves until you have seen who gets it, and why the others do not. A live run also needs a name and a healthy number.</p>
+    <h2>Dry run and approval</h2>
+    <p class="lead">Each campaign starts as a dry run that lists who will receive the message and why others are excluded. A live run also requires an approver and a sending number in good standing.</p>
     <fieldset><legend>Quality rating of the sending number</legend>
       <label><input type="radio" name="q" value="GREEN" checked> Green</label>
       <label><input type="radio" name="q" value="YELLOW"> Yellow</label>
@@ -67,12 +67,12 @@
 </section>
 
 <section>
-  <h2>How it holds</h2>
+  <h2>How it works</h2>
   <div class="how">
-    <div><h3>Write it down first</h3><p>"Reserved" goes into the ledger before the API is called. A crash at the worst moment cannot cause a second send.</p></div>
-    <div><h3>Unclear goes to a human</h3><p>A refusal is a clear no. Silence is not. The code never decides to try again.</p></div>
-    <div><h3>Status only moves forward</h3><p>Receipts arrive late, twice and out of order. "Read" never turns back into "delivered".</p></div>
-    <div><h3>Everyone skipped has a reason</h3><p>Opted out, no consent, listed twice, messaged this week. You can always answer "why not them?"</p></div>
+    <div><h3>Reserve before sending</h3><p>Each contact is marked as reserved before the API is called, so a crash or restart does not trigger a second send.</p></div>
+    <div><h3>Unclear results are reviewed</h3><p>A rejected request is recorded as failed. A timeout is held for a person to check and is not retried automatically.</p></div>
+    <div><h3>Status handling</h3><p>Delivery receipts can arrive late, twice or out of order. A status can move forward from sent to delivered to read, but not backwards.</p></div>
+    <div><h3>Reasons for exclusions</h3><p>Every excluded contact has a recorded reason, such as opted out, no consent, duplicate entry or already messaged this week.</p></div>
   </div>
 </section>
 </main>
